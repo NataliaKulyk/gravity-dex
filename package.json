@@ -1,0 +1,29 @@
+{
+  "name": "dex-project",
+  "version": "1.0.0",
+  "description": "AMM DEX Thesis Implementation",
+  "main": "index.js",
+  "scripts": {
+    "dev": "node scripts/run.js dev",
+    "build": "node scripts/run.js build",
+    "lint": "node scripts/run.js lint",
+    "compile": "hardhat compile",
+    "node": "hardhat node",
+    "deploy:local": "hardhat run scripts/deploy.js --network localhost",
+    "test": "hardhat test",
+    "check": "node scripts/run.js check",
+    "test:units": "node scripts/run.js unit",
+    "demo": "node scripts/demo.js"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "hardhat": "^2.22.2",
+    "solc": "0.8.26"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.0.2"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

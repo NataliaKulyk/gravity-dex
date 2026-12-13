@@ -1,0 +1,18 @@
+{
+  "chainId": 31337,
+  "buildHash": "e85e7c6ae3c3c24320d092e28accd415f3bcd7a68df5247d077b072dd727e689",
+  "deployedAt": "2026-12-01T19:22:20.183Z",
+  "blockNumber": 9,
+  "deployer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+  "addresses": {
+    "FACTORY": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+    "TOKEN_A": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+    "TOKEN_B": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+    "EXCHANGE": "0xa16E02E87b7454126E5E10d957A927A7F5B5d2be",
+    "LP_TOKEN": "0x8Ff3801288a85ea261E4277d44E1131Ea736F77B"
+  },
+  "initialLiquidity": {
+    "TKNA": "1000",
+    "TKNB": "5000"
+  }
+}
