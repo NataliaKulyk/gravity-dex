@@ -1,22 +1,12 @@
 # Gravity DEX
 
-**Як формується ціна токена, якщо ніхто не виставляє заявок на купівлю чи продаж?** Gravity DEX — мій магістерський проєкт, у якому відповідь можна перевірити власною транзакцією. Це локальна біржа для двох тестових токенів: їхній курс визначають резерви пулу, а обмін виконує смартконтракт Ethereum.
+Gravity DEX is a decentralized exchange I built for my master's thesis to explore how a liquidity pool sets a price. It runs on a local Ethereum network. You can swap two test tokens, supply liquidity, and redeem your share of the pool. The Solidity contracts hold the tokens and execute each trade; the React interface lets you compare the quote with what you actually receive.
 
-[Запустити демо](#quick-start) · [Спробувати обмін](#try-a-swap) · [Розібратися в архітектурі](docs/architecture.md)
-
-![Інтерфейс Gravity DEX: баланси гаманця, форма обміну та резерви пулу](docs/images/overview.jpg)
-
-## What the demo shows
-
-| Дія | Що можна побачити |
-| --- | --- |
-| Обміняти TKNA на TKNB або навпаки | До підтвердження — котирування, комісію і мінімум отримання. Після — нові баланси та резерви. |
-| Додати або вивести ліквідність | Другий внесок розраховується за пропорцією резервів. Вкладник отримує LP-токени, які можна повернути в обмін на свою частку обох активів. |
-| Переглянути історію пулу | Кожен запис відповідає події контракту: видно тип операції, суми, блок і хеш транзакції. |
+[Run the demo](#quick-start) · [Try a swap](#try-a-swap) · [Explore the architecture](docs/architecture.md)
 
 ## Quick start
 
-Потрібні **Node.js 22.12+**, npm та Git. Залежності встановлюються окремо для контрактів та інтерфейсу:
+Install **Node.js 22.12 or later**, then run:
 
 ```sh
 git clone https://github.com/NataliaKulyk/gravity-dex.git
@@ -26,46 +16,39 @@ npm --prefix frontend ci
 npm run demo
 ```
 
-Відкрийте адресу з термінала (зазвичай [127.0.0.1:5173](http://127.0.0.1:5173)) і натисніть **«Локальне демо»**. Розширення гаманця не потрібне: Hardhat надає тестовий рахунок з ETH для газу. Якщо бажаєте підтверджувати операції в MetaMask, під’єднайте окремий тестовий рахунок із локальним ETH до мережі `31337` за адресою `http://127.0.0.1:8545`.
+Open the URL printed in the terminal (usually [127.0.0.1:5173](http://127.0.0.1:5173)). The interface is in Ukrainian. Choose the local demo option in the top bar to use a built-in Hardhat account. It already has test ETH for gas, so you can try the full exchange without a wallet extension.
 
-Команда запускає локальний блокчейн, готує пул і відкриває доступ до інтерфейсу. Після встановлення залежностей на Windows демо також можна запустити через [Start-Demo.cmd](Start-Demo.cmd). Щоб завершити сеанс, натисніть **Ctrl+C** у терміналі. Стан вузла, запущеного демо, зникає після його зупинки.
+To confirm transactions in MetaMask instead, use a separate test account funded with local ETH. The RPC endpoint is `http://127.0.0.1:8545` and the chain ID is `31337`. On Windows, [Start-Demo.cmd](Start-Demo.cmd) also starts the demo after dependencies are installed. Press **Ctrl+C** to stop it. If the demo started the node, stopping it clears that session's balances and history.
 
 ## Try a swap
 
-1. У блоці тестових токенів натисніть **«Отримати 100 TKNA»**. Перевірте баланс перед обміном.
-2. Введіть **1 TKNA**. У щойно створеному пулі лежать **1 000 TKNA та 5 000 TKNB**: співвідношення резервів — 1:5, але котирування становить приблизно **4,98003 TKNB**. Різниця виникає через комісію 0,3% та зміну ціни під час самого обміну.
-3. Надайте пулу дозвіл на списання TKNA й підтвердьте обмін. Зіставте зміну балансу TKNB із записом у журналі. Спробуйте повторити котирування для 1 TKNA: після першої операції резерви вже інші.
+1. Use the faucet to claim **100 TKNA**. Open the swap form and enter **1 TKNA**.
+2. A fresh pool holds **1,000 TKNA and 5,000 TKNB**. The reserve ratio suggests 5 TKNB per TKNA, but the quote is about **4.98003 TKNB**: the pool charges a 0.3% fee, and the trade itself moves the price.
+3. Approve the pool to spend the input token, then confirm the swap. Compare the amount received with the quote and the entry in the pool history. Request the same quote again to see how the new reserves affect the next trade.
 
-| Підтверджений обмін | Внесення ліквідності |
-| :---: | :---: |
-| ![Баланси й запис про підтверджений обмін](docs/images/swap-confirmed-detail.jpg) | ![Внески двох активів і попередній розрахунок LP](docs/images/liquidity-add-detail.jpg) |
-
-[Мобільний вигляд інтерфейсу](docs/images/mobile.jpg)
+To try the other side of the exchange, claim TKNB as well and deposit both tokens in the liquidity tab. The pool issues **LP tokens** to represent your share. Redeem part of that share to see how much of each asset it returns at the current reserves.
 
 ## Architecture
 
-Інтерфейс на React читає резерви, запитує котирування та показує історію. Через ethers він передає підписані операції в локальну мережу. Джерело даних для балансів і резервів — смартконтракти; окремий сервер застосунку й база даних не потрібні.
+The browser reads balances, quotes, and events from a local Hardhat node through ethers. A local account or MetaMask signs transactions. Balances and pool reserves live in the contracts, so the application needs no separate API server or database.
 
 ```mermaid
 flowchart LR
-    UI["React · Vite"] --> S["ethers v6"]
-    S -->|читання| H["Hardhat · 31337"]
-    S -->|транзакції| W["Локальний рахунок / MetaMask"]
-    W --> H
-    H --> F["Factory"]
-    F -->|створює пул| E["Exchange"]
-    E -->|переказує| T["TKNA і TKNB"]
-    E -->|випускає та спалює| L["LPToken"]
+    UI["React + Vite"] --> S["ethers v6"]
+    S -->|reads| H["Hardhat node"]
+    S -->|requests signature| W["Local account or MetaMask"]
+    W -->|submits transaction| H
+    subgraph Chain["Contracts on the local chain"]
+        F["Factory"] -->|creates| E["Exchange pool"]
+        E -->|transfers| T["TKNA and TKNB"]
+        E -->|mints and burns| L["LPToken"]
+    end
+    H --> F
+    H --> E
 ```
 
-[Докладніше про контракти, формулу ціни й шлях транзакції →](docs/architecture.md)
+See the [architecture guide](docs/architecture.md) for the swap sequence, pricing formula, and liquidity accounting, with links to the implementation.
 
 ## Verification
 
-```sh
-npm run check
-```
-
-Команда запускає контрактні тести Hardhat, перевірки арифметики й поведінки гаманця, ESLint та збірку Vite. [Тести контрактів](test/dex.test.js) перевіряють, зокрема, що обміни не зменшують добуток резервів, а виведення LP повертає пропорційну частку обох активів. [Тести клієнта](checks/) перевіряють точність до 18 десяткових знаків та обробку зміни мережі, облікового запису й стану транзакції.
-
-Демо працює в локальній мережі Hardhat з однією парою тестових ERC-20. ETH потрібен лише для газу. Проєкт призначений для дослідження механіки обміну й ліквідності; розгортання в основній мережі не входить до демонстрації.
+Run `npm run check` to execute the [contract tests](test/dex.test.js) and [client tests](checks/), lint the frontend, and build it for production. The tests cover swap pricing, proportional withdrawals, token amounts with up to 18 decimal places, and wallet or network changes during a transaction.
