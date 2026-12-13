@@ -30,24 +30,11 @@ To try the other side of the exchange, claim TKNB as well and deposit both token
 
 ## Architecture
 
-The browser reads balances, quotes, and events from a local Hardhat node through ethers. A local account or MetaMask signs transactions. Balances and pool reserves live in the contracts, so the application needs no separate API server or database.
+The React client reads pool data through ethers. A local account or MetaMask signs each transaction. The contracts on Hardhat hold the reserves and track each provider’s share, so the app needs no separate API server or database.
 
-```mermaid
-flowchart LR
-    UI["React + Vite"] --> S["ethers v6"]
-    S -->|reads| H["Hardhat node"]
-    S -->|requests signature| W["Local account or MetaMask"]
-    W -->|submits transaction| H
-    subgraph Chain["Contracts on the local chain"]
-        F["Factory"] -->|creates| E["Exchange pool"]
-        E -->|transfers| T["TKNA and TKNB"]
-        E -->|mints and burns| L["LPToken"]
-    end
-    H --> F
-    H --> E
-```
+![Client and network: React reads from Hardhat through ethers; a wallet signs and submits transactions.](docs/diagrams/client.svg) ![Pool contracts: Factory creates the Exchange pool, which transfers TKNA and TKNB and mints or burns LP tokens.](docs/diagrams/contracts.svg)
 
-See the [architecture guide](docs/architecture.md) for the swap sequence, pricing formula, and liquidity accounting, with links to the implementation.
+See the [architecture guide](docs/architecture.md) for the swap sequence, pricing formula, and liquidity accounting.
 
 ## Verification
 
